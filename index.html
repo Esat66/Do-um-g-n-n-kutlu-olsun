@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doğum Günün Kutlu Olsun</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Başlangıç butonu */
+        .start-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+            opacity: 1;
+            transition: opacity 0.5s ease-out;
+        }
+
+        .start-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .cake-button {
+            font-size: 8rem;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            animation: bounce 2s ease-in-out infinite;
+            user-select: none;
+        }
+
+        .cake-button:hover {
+            transform: scale(1.1);
+        }
+
+        .arrow-text {
+            font-size: 1.5rem;
+            color: #fff;
+            font-weight: 300;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.1);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 0.6;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* Mesajlar */
+        .messages {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .messages.active {
+            opacity: 1;
+        }
+
+        .message {
+            position: absolute;
+            font-size: 2.5rem;
+            font-weight: 300;
+            color: #fff;
+            text-align: center;
+            padding: 0 2rem;
+            opacity: 0;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .message.bold {
+            font-weight: 600;
+        }
+
+        /* Animasyon sınıfları */
+        .fade-in {
+            animation: fadeIn 1s ease-in forwards;
+        }
+
+        .fade-out {
+            animation: fadeOut 1s ease-out forwards;
+        }
+
+        .slide-up {
+            animation: slideUp 1s ease-out forwards;
+        }
+
+        .zoom-in {
+            animation: zoomIn 1s ease-out forwards;
+        }
+
+        /* Konfeti parçacıkları */
+        .confetti {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: #fff;
+            opacity: 0;
+        }
+
+        .confetti-animate {
+            animation: confettiFall 3s ease-out forwards;
+        }
+
+        .confetti-start {
+            animation: confettiExplode 1.5s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeOut {
+            from {
+                opacity: 1;
+            }
+            to {
+                opacity: 0;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes zoomIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes confettiFall {
+            0% {
+                opacity: 1;
+                transform: translateY(0) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(100vh) rotate(720deg);
+            }
+        }
+
+        @keyframes confettiExplode {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--x), var(--y)) scale(0.5) rotate(720deg);
+            }
+        }
+
+        /* Mobil uyumluluk */
+        @media (max-width: 768px) {
+            .message {
+                font-size: 1.8rem;
+                padding: 0 1.5rem;
+            }
+            .cake-button {
+                font-size: 6rem;
+            }
+            .arrow-text {
+                font-size: 1.2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .message {
+                font-size: 1.4rem;
+                padding: 0 1rem;
+            }
+            .cake-button {
+                font-size: 5rem;
+            }
+            .arrow-text {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Başlangıç Ekranı -->
+        <div class="start-screen" id="startScreen">
+            <div class="cake-button" id="cakeButton">🎂</div>
+            <div class="arrow-text">↓ Buraya tıkla ↓</div>
+        </div>
+
+        <!-- Mesajlar -->
+        <div class="messages" id="messages">
+            <div class="message" id="message1">Bugün senin günün.</div>
+            <div class="message bold" id="message2">Doğum günün kutlu olsun Meryem. 🥳</div>
+            <div class="message" id="message3">Nice gülüşlere... güzel tesadüflere... ✨</div>
+        </div>
+    </div>
+
+    <script>
+        const startScreen = document.getElementById('startScreen');
+        const cakeButton = document.getElementById('cakeButton');
+        const messagesDiv = document.getElementById('messages');
+        const msg1 = document.getElementById('message1');
+        const msg2 = document.getElementById('message2');
+        const msg3 = document.getElementById('message3');
+
+        // Başlangıç konfeti patlaması
+        function createStartConfetti() {
+            const colors = ['#ff6b9d', '#c44569', '#f8b500', '#feca57', '#48dbfb', '#ff9ff3', '#54a0ff'];
+            const buttonRect = cakeButton.getBoundingClientRect();
+            const centerX = buttonRect.left + buttonRect.width / 2;
+            const centerY = buttonRect.top + buttonRect.height / 2;
+
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = centerX + 'px';
+                confetti.style.top = centerY + 'px';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                
+                const angle = (Math.PI * 2 * i) / 100;
+                const velocity = 200 + Math.random() * 300;
+                const x = Math.cos(angle) * velocity;
+                const y = Math.sin(angle) * velocity;
+                
+                confetti.style.setProperty('--x', x + 'px');
+                confetti.style.setProperty('--y', y + 'px');
+                
+                document.querySelector('.container').appendChild(confetti);
+                
+                setTimeout(() => {
+                    confetti.classList.add('confetti-start');
+                }, 50);
+
+                setTimeout(() => {
+                    confetti.remove();
+                }, 2000);
+            }
+        }
+
+        // Final konfeti yağmuru (çok fazla!)
+        function createFinalConfetti() {
+            const colors = ['#ff6b9d', '#c44569', '#f8b500', '#feca57', '#48dbfb', '#ff9ff3', '#54a0ff', '#5f27cd', '#00d2d3'];
+            
+            for (let i = 0; i < 200; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.top = -(Math.random() * 20) + '%';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDelay = Math.random() * 1 + 's';
+                confetti.style.width = (8 + Math.random() * 8) + 'px';
+                confetti.style.height = (8 + Math.random() * 8) + 'px';
+                
+                document.querySelector('.container').appendChild(confetti);
+                
+                setTimeout(() => {
+                    confetti.classList.add('confetti-animate');
+                }, 100);
+
+                setTimeout(() => {
+                    confetti.remove();
+                }, 4000);
+            }
+        }
+
+        // Animasyon sırası
+        function startAnimation() {
+            // 1. Mesaj (0-3 saniye)
+            msg1.classList.add('fade-in');
+            
+            setTimeout(() => {
+                msg1.classList.add('fade-out');
+            }, 2500);
+
+            // 2. Mesaj (3-6 saniye)
+            setTimeout(() => {
+                msg1.style.display = 'none';
+                msg2.classList.add('slide-up');
+            }, 3000);
+
+            setTimeout(() => {
+                msg2.classList.add('fade-out');
+            }, 5500);
+
+            // 3. Mesaj (6-9 saniye)
+            setTimeout(() => {
+                msg2.style.display = 'none';
+                msg3.classList.add('zoom-in');
+            }, 6000);
+
+            // Yoğun konfeti yağmuru (7. saniyeden itibaren)
+            setTimeout(() => {
+                createFinalConfetti();
+                // Ek konfeti dalgaları
+                setTimeout(() => createFinalConfetti(), 500);
+                setTimeout(() => createFinalConfetti(), 1000);
+            }, 7000);
+        }
+
+        // Butona tıklama
+        cakeButton.addEventListener('click', () => {
+            // Başlangıç konfeti patlaması
+            createStartConfetti();
+            
+            // Başlangıç ekranını gizle
+            setTimeout(() => {
+                startScreen.classList.add('hidden');
+                messagesDiv.classList.add('active');
+                startAnimation();
+            }, 800);
+        });
+    </script>
+</body>
+</html>
